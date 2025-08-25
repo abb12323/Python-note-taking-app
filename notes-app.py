@@ -1,155 +1,140 @@
 import re
 import os
-import os.path
-
 
 def build_note(note_text, note_name):
+    """Создает или перезаписывает заметку с заданным именем."""
     try:
-        try:
-            file = open(f"{note_name}.txt", "r+", encoding="utf-8")
-            print("Такой файл существует")
-        except IOError:
-            file = open(f"{note_name}.txt", "w+", encoding="utf-8")
-            print("Файл создан")
-        file.write(note_text)
-        print(f"Заметка {note_name} создана.")
-    except:
-        print("Что-то пошло не так. Попробуйте еще раз.")
-
+        filename = f"{note_name}.txt"
+        # Используем менеджер контекста для автоматического закрытия файла
+        with open(filename, "w", encoding="utf-8") as file:
+            file.write(note_text)
+        print(f"Заметка {note_name} создана или обновлена.")
+    except Exception as e:
+        print(f"Произошла ошибка при создании заметки: {e}")
 
 def create_note():
+    """Создает новую заметку после проверки имени."""
     try:
         note_name = input("Введите название заметки: ")
-        pattern = "[{0}]".format(forbidden_symbols)
-        if re.search(pattern, note_name):
-            print(
-                "Вы ввели недопустимые символы в названии файла. Переименуйте заметку."
-            )
-        else:
-            print("Название заметки создано.")
-            note_text = input("Введите текст заметки: ")
-            build_note(note_text, note_name)
-    except:
-        print("Что-то пошло не так. Попробуйте еще раз.")
-
+        # Предположим, что недопустимые символы — это любые, кроме букв, цифр и пробелов
+        forbidden_symbols = r"[^a-zA-Z0-9\s]"
+        if re.search(forbidden_symbols, note_name):
+            print("Вы ввели недопустимые символы в названии файла. Переименуйте заметку.")
+            return
+        print("Название заметки принято.")
+        note_text = input("Введите текст заметки: ")
+        build_note(note_text, note_name)
+    except Exception as e:
+        print(f"Ошибка при создании заметки: {e}")
 
 def read_note():
+    """Читает содержимое заметки по имени."""
     try:
         note_name_read = input("Введите название заметки, которую хотите прочитать: ")
-        path = f"{note_name_read}.txt"
-        if os.path.isfile(path):
-            with open(f"{note_name_read}.txt", "r") as file:
+        filename = f"{note_name_read}.txt"
+        if os.path.isfile(filename):
+            with open(filename, "r", encoding="utf-8") as file:
                 lines = file.read()
-            print("Текст заметки: ", lines)
+            print("Текст заметки:\n", lines)
         else:
-            print("Такой заметки не существует. Введите другой запрос.")
-    except:
-        print("Что-то пошло не так. Попробуйте еще раз.")
-
+            print("Такой заметки не существует.")
+    except Exception as e:
+        print(f"Ошибка при чтении заметки: {e}")
 
 def edit_note():
+    """Редактирует существующую заметку."""
     try:
-        note_name_edit = input(
-            "Введите название заметки, которую хотите отредактировать: "
-        )
-        path = f"{note_name_edit}.txt"
-        if os.path.isfile(path):
-            print("Заметка существует, вы можете ее отредактировать.")
-            note_text_new = open(f"{note_name_edit}.txt", "w+")
-            note_text_edit_new = input("Введите новый текст заметки: ")
-            note_text_new.write(note_text_edit_new)
+        note_name_edit = input("Введите название заметки, которую хотите отредактировать: ")
+        filename = f"{note_name_edit}.txt"
+        if os.path.isfile(filename):
+            with open(filename, "w", encoding="utf-8") as file:
+                note_text_new = input("Введите новый текст заметки: ")
+                file.write(note_text_new)
             print(f"Заметка {note_name_edit} обновлена.")
         else:
-            print("Такой заметки не существует. Введите другой запрос.")
-    except:
-        print("Что-то пошло не так. Попробуйте еще раз.")
-
+            print("Такой заметки не существует.")
+    except Exception as e:
+        print(f"Ошибка при редактировании заметки: {e}")
 
 def delete_note():
+    """Удаляет выбранную заметку."""
     try:
         note_name_delete = input("Введите название заметки, которую хотите удалить: ")
-        path = f"{note_name_delete}.txt"
-        if os.path.isfile(path):
-            os.remove(f"{note_name_delete}.txt")
+        filename = f"{note_name_delete}.txt"
+        if os.path.isfile(filename):
+            os.remove(filename)
             print("Заметка удалена!")
         else:
-            print("Такой заметки не существует. Введите другой запрос.")
-    except:
-        print("Что-то пошло не так. Попробуйте еще раз.")
-
+            print("Такой заметки не существует.")
+    except Exception as e:
+        print(f"Ошибка при удалении заметки: {e}")
 
 def display_notes():
+    """Выводит список всех заметок от самой короткой до самой длинной."""
     try:
         notes = [note for note in os.listdir() if note.endswith(".txt")]
-        sorted_notes = sorted(notes, key=len, reverse=True)
+        sorted_notes = sorted(notes, key=len)
         print(
-            "Это список всех заметок в порядке от самой короткой до самой длинной: \n",
+            "Это список всех заметок от самой короткой до самой длинной:\n",
             sorted_notes,
         )
-    except:
-        print("Что-то пошло не так. Попробуйте еще раз.")
-
+    except Exception as e:
+        print(f"Ошибка при отображении списка: {e}")
 
 def display_sorted_notes():
+    """Выводит список всех заметок от самой длинной до самой короткой."""
     try:
         notes = [note for note in os.listdir() if note.endswith(".txt")]
-        sorted_list = sorted(notes, key=len)
+        sorted_list = sorted(notes, key=len, reverse=True)
         print(
-            "\nЭто список заметок в порядке от самой длинной до самой короткой: \n",
+            "Это список всех заметок от самой длинной до самой короткой:\n",
             sorted_list,
         )
-    except:
-        print("Что-то пошло не так. Попробуйте еще раз.")
-
+    except Exception as e:
+        print(f"Ошибка при отображении отсортированного списка: {e}")
 
 def main():
+    allowed_commands = ["1", "2", "3", "4", "5", "6", "n"]
+    
     while True:
         action = input(
-            "Нажмите цифру, чтобы выбрать действие, которое хотите выполнить с заметками: "
-            "\n"
-            "Введите 1, чтобы создать заметку с определенным названием и текстом."
-            "\n"
-            "Введите 2, чтобы вывести на экран нужную вам заметку."
-            "\n"
-            "Введите 3, чтобы отредактировать нужную вам заметку."
-            "\n"
-            "Введите 4, чтобы удалить заметку."
-            "\n"
-            "Введите 5, чтобы вывести все заметки в порядке от самой короткой до самой длинной."
-            "\n"
-            "Введите 6, чтобы вывести все заметки в порядке от самой длинной до самой короткой."
-            "\n"
-            "Введите n, чтобы выйти из приложения."
-            "\n"
-            "Что вы хотите сделать?"
+            "Нажмите цифру для выбора действия:\n"
+            "1 - Создать заметку\n"
+            "2 - Прочитать заметку\n"
+            "3 - Отредактировать заметку\n"
+            "4 - Удалить заметку\n"
+            "5 - Показать все заметки (от коротких к длинным)\n"
+            "6 - Показать все заметки (от длинных к коротким)\n"
+            "n - Выйти\n"
+            "Ваш выбор: "
         ).lower()
-        allowed_symbols = "123456n"
-        pattern1 = "[{0}]".format(allowed_symbols)
-        if re.search(pattern1, action):
-            print("Вы ввели корректный запрос. Действие сейчас выполнится.")
+
+        if action in allowed_commands:
             if action == "1":
                 create_note()
-            if action == "2":
+            elif action == "2":
                 read_note()
-            if action == "3":
+            elif action == "3":
                 edit_note()
-            if action == "4":
+            elif action == "4":
                 delete_note()
-            if action == "5":
+            elif action == "5":
                 display_notes()
-            if action == "6":
+            elif action == "6":
                 display_sorted_notes()
-            if action == "n":
+            elif action == "n":
+                print("Выход из программы.")
+                break
+            
+            # Спрашиваем продолжение работы
+            answer = input("Чтобы продолжить работу с заметками, введите y/n: ").lower()
+            if answer != 'y':
+                print("Завершение работы.")
                 break
         else:
             print(
-                "Вы ввели некорректный символ. Пожалуйста, введите цифры от 1 до 6 или n."
+                "Некорректный ввод. Пожалуйста, выберите число от 1 до 6 или n."
             )
 
-        print("Чтобы продолжить работать с заметками, нажмите y/n")
-        answer = input().lower()
-        if answer != "y":
-            break
-
-
-main()
+if __name__ == "__main__":
+    main()
